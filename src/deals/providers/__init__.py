@@ -17,6 +17,7 @@ def fetch_deals_near(
     location: LocationContext | str,
     *,
     limit: int = 40,
+    include_national: bool = True,
 ) -> list[Deal]:
     """Load deals for a ZIP or LocationContext."""
     ctx = (
@@ -28,4 +29,4 @@ def fetch_deals_near(
             label=location,
         )
     )
-    return aggregate_deals(ctx, limit=limit)
+    return aggregate_deals(ctx, limit=limit, include_national=include_national)
