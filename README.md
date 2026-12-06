@@ -15,7 +15,17 @@ uv run deals near 78758
 deals near 78758
 deals near "Austin, TX"
 deals near 78758 --limit 20
+deals near 78758 --json
+deals near 78758 --no-national
 ```
+
+Deal listings go to **stdout** (tables or JSON). Errors and fetch progress go to **stderr**, so you can pipe JSON:
+
+```bash
+deals near 78758 --json | jq length
+```
+
+`--no-national` skips RSS-style nationwide feeds and keeps local weekly-ad sources only (Flipp today). National feeds arrive in PR3; the flag is already wired.
 
 ## Sources (v1)
 

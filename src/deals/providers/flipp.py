@@ -93,6 +93,7 @@ def parse_flipp_items(items: list[dict], *, limit: int) -> list[Deal]:
 
 class FlippSource:
     id = "flipp"
+    national = False
 
     def fetch(
         self,
