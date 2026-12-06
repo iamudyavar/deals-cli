@@ -1,5 +1,3 @@
-"""Deals CLI: local food and retail offers with catches and expiry."""
+"""Deal discovery: models, providers, pipelines, and CLI commands."""
 
-from deals.cli import app, main
-
-__all__ = ["app", "main"]
+__all__: list[str] = []

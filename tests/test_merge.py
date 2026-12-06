@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from deals.merge import dedupe_deals, finalize_deals, sort_deals
 from deals.models import Deal, DealCategory, DealScope
-from deals.providers.registry import dedupe_deals, finalize_deals, sort_deals
 
 
 def _deal(
