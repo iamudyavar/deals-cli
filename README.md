@@ -1,28 +1,49 @@
 # deals
 
-Python toolkit and CLI for deal discovery. Commands are thin wrappers over **pipelines** (orchestration), **providers** (RSS and other sources), and shared **models**.
+A small CLI to help you find real-world deals: near your ZIP, at stores you care about, and (over time) other ways to search. It pulls community deal write-ups, matches them to shops in your area, and prints each offer with catches, links, and expiry when we can infer it.
 
-## Setup
+**Today:** `deals near <location>` is the main command. **Coming:** merchant-focused flows like `deals at <store>` use the same pipelines and providers underneath.
+
+## Quick start
 
 ```bash
 uv sync
-uv run deals --help
+deals near 78758
+deals near "Austin, TX" --limit 20
+deals near 78758 --json | jq '.[0].title'
 ```
+
+Listings go to **stdout**. Errors and progress go to **stderr**, so JSON pipes stay clean.
 
 ## Commands
 
-| Command | Pipeline | Summary |
-|---------|----------|---------|
-| `deals near <location>` | `pipeline.nearby` | Feed posts matched to OpenStreetMap shops near a US ZIP or place |
+| Command | What it does |
+|---------|----------------|
+| `deals near <location>` | Find feed posts that name stores near a US ZIP or city (OpenStreetMap + RSS) |
 
 ```bash
 deals near 78758
 deals near "Austin, TX" --limit 20 --json
 ```
 
-Listings go to stdout. Errors and progress go to stderr.
+Run `deals --help` and `deals near --help` for flags.
 
-## Layout
+## How it works (short)
+
+1. Geocode your location.  
+2. List nearby shops from OpenStreetMap.  
+3. Download deal posts from configured RSS sources.  
+4. Keep posts that mention those shops, sort by category (food, retail, other), and show the best matches.
+
+## Configuration
+
+| Variable | Role |
+|----------|------|
+| `DEALS_SOURCES` | Comma-separated provider ids (default `doc_deals,slickdeals_fp`) |
+
+## For contributors
+
+The codebase is split so new commands stay small: CLI handlers in `cli/commands/`, orchestration in `pipeline/`, HTTP sources in `providers/`.
 
 ```
 src/deals/
@@ -38,15 +59,7 @@ src/deals/
   extract.py        catches / expiry heuristics
 ```
 
-Add a command: add `cli/commands/<name>.py` with a `register(app)` function, call it from `cli/commands/__init__.py`, and add a pipeline under `pipeline/` when orchestration differs from existing flows.
-
-Library embedders can call pipelines directly (`pipeline.nearby.run_nearby_matched_deals`) or use aliases in `compat.py`.
-
-## Configuration
-
-| Variable | Role |
-|----------|------|
-| `DEALS_SOURCES` | Comma-separated provider ids (default `doc_deals,slickdeals_fp`) |
+To add a command: create `cli/commands/<name>.py` with `register(app)`, wire it in `cli/commands/__init__.py`, and add a pipeline if the flow is new. Library callers can use `pipeline.nearby.run_nearby_matched_deals` or aliases in `compat.py`.
 
 ## Development
 
