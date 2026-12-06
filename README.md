@@ -1,6 +1,6 @@
 # deals
 
-CLI for food and retail deals near a US location. Each listing shows price, store, catch (flyer terms and promos), and expiry when the source provides it.
+CLI for food and retail deals near a US location. Each listing shows price, store, catch, and expiry when the source provides it.
 
 ## Setup
 
@@ -17,27 +17,18 @@ deals near "Austin, TX"
 deals near 78758 --limit 20
 deals near 78758 --json
 deals near 78758 --no-national
-```
-
-Deal listings go to **stdout** (tables or JSON). Errors and fetch progress go to **stderr**, so you can pipe JSON:
-
-```bash
 deals near 78758 --json | jq length
 ```
 
-`--no-national` skips RSS-style nationwide feeds and keeps local weekly-ad sources only (Flipp today). National feeds arrive in PR3; the flag is already wired.
+Listings go to stdout. Errors go to stderr.
 
-## Sources (v1)
+## Sources
 
 | Source | Scope | Notes |
 |--------|-------|--------|
-| [Flipp](https://flipp.com) weekly ads | Local (ZIP) | Grocery and retail flyer items via public web endpoints used by the Flipp site. Personal use; see [Flipp Terms of Use](https://corp.flipp.com/terms-of-use/). |
+| [Flipp](https://flipp.com) weekly ads | Local (ZIP) | Public web endpoints used by the Flipp site. Personal use; see [Flipp Terms of Use](https://corp.flipp.com/terms-of-use/). |
 
-More sources (RSS deal blogs, national feeds) plug in through the provider registry. Set `DEALS_SOURCES` to a comma-separated list of source ids (default: `flipp`).
-
-## MCP
-
-A thin MCP wrapper can expose `deals_near(location)` with the same output as the CLI. Not bundled yet.
+`DEALS_SOURCES` is a comma-separated list of provider ids (default: `flipp`).
 
 ## Development
 
