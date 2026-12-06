@@ -88,8 +88,6 @@ def deals_from_feed(
 
 
 class RssDealSource:
-    national = True
-
     feed_url: str
     id: str
 

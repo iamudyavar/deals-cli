@@ -5,7 +5,7 @@ from datetime import datetime
 from rich.console import Console
 from rich.table import Table
 
-from deals.models import Deal, DealScope
+from deals.models import Deal, DealCategory
 
 
 def _expires_label(when: datetime | None) -> str:
@@ -13,6 +13,13 @@ def _expires_label(when: datetime | None) -> str:
         return "expiry unknown"
     local = when.astimezone()
     return local.strftime("%a %b %-d, %Y %-I:%M %p %Z")
+
+
+_CATEGORY_SECTIONS: tuple[tuple[DealCategory, str], ...] = (
+    (DealCategory.FOOD, "Food"),
+    (DealCategory.RETAIL, "Retail"),
+    (DealCategory.OTHER, "Other"),
+)
 
 
 def _print_one_deal(deal: Deal, out: Console) -> None:
@@ -25,13 +32,9 @@ def _print_one_deal(deal: Deal, out: Console) -> None:
         price_bits.append(deal.price)
     if deal.was_price:
         price_bits.append(f"[dim]was {deal.was_price}[/]")
-    price_line = " · ".join(price_bits) if price_bits else "see store"
+    price_line = " · ".join(price_bits) if price_bits else "see listing"
 
-    scope_note = ""
-    if deal.scope != DealScope.LOCAL:
-        scope_note = f" · {deal.scope.value}"
-
-    table.add_row(deal.category.value, f"{deal.title}[dim]{scope_note}[/]")
+    table.add_row("deal", deal.title)
     table.add_row("store", deal.merchant)
     table.add_row("price", price_line)
     table.add_row("expires", _expires_label(deal.expires_at))
@@ -47,20 +50,15 @@ def _print_one_deal(deal: Deal, out: Console) -> None:
 def print_deals(deals: list[Deal], *, location_label: str, console: Console | None = None) -> None:
     out = console or Console()
     if not deals:
-        out.print(f"[yellow]No deals found for {location_label}.[/]")
+        out.print(f"[yellow]No matching deals for stores near {location_label}.[/]")
         return
 
-    local = [d for d in deals if d.scope == DealScope.LOCAL]
-    national = [d for d in deals if d.scope != DealScope.LOCAL]
+    out.print(f"[bold]Deals near {location_label}[/] ({len(deals)} shown)\n")
 
-    out.print(f"[bold]Deals for {location_label}[/] ({len(deals)} shown)\n")
-
-    if local:
-        out.print(f"[bold underline]Near you[/] ({len(local)})\n")
-        for deal in local:
-            _print_one_deal(deal, out)
-
-    if national:
-        out.print(f"[bold underline]Nationwide[/] ({len(national)})\n")
-        for deal in national:
+    for category, heading in _CATEGORY_SECTIONS:
+        group = [d for d in deals if d.category == category]
+        if not group:
+            continue
+        out.print(f"[bold underline]{heading}[/] ({len(group)})\n")
+        for deal in group:
             _print_one_deal(deal, out)

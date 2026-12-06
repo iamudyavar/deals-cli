@@ -29,4 +29,4 @@ class Deal(BaseModel):
     expires_at: datetime | None = None
     published_at: datetime | None = None
     url: str | None = None
-    source_id: str = "flipp"
+    source_id: str = "unknown"

@@ -10,7 +10,6 @@ from deals.models import Deal
 
 class DealSource(Protocol):
     id: str
-    national: bool
 
     def fetch(
         self,

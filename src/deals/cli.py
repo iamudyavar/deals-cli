@@ -29,13 +29,8 @@ def near(
     location: str = typer.Argument(..., help="US ZIP or place, e.g. 78758 or Austin, TX"),
     limit: int = typer.Option(40, "--limit", "-n", min=1, max=100, help="Max deals to show"),
     json_output: bool = typer.Option(False, "--json", help="Print deals as JSON on stdout"),
-    no_national: bool = typer.Option(
-        False,
-        "--no-national",
-        help="Skip national/online feed sources; local flyer deals only",
-    ),
 ) -> None:
-    """List current deals near LOCATION."""
+    """List feed deals for stores near LOCATION."""
     try:
         ctx = resolve_location(location)
     except ValueError as exc:
@@ -45,13 +40,10 @@ def near(
         stderr.print(f"[red]Could not resolve location:[/] {exc}")
         raise typer.Exit(code=1) from exc
 
-    include_national = not no_national
-
     try:
-        deals = aggregate_deals(
+        result = aggregate_deals(
             ctx,
             limit=limit,
-            include_national=include_national,
             progress_console=stderr if not json_output else None,
         )
     except ValueError as exc:
@@ -61,11 +53,17 @@ def near(
         stderr.print(f"[red]Failed to fetch deals:[/] {exc}")
         raise typer.Exit(code=1) from exc
 
+    if not json_output:
+        stderr.print(
+            f"[dim]{result.nearby_store_count} stores near {ctx.label}; "
+            f"{len(result.deals)} matching deals.[/]"
+        )
+
     if json_output:
-        sys.stdout.write(serialize_deals_json(deals))
+        sys.stdout.write(serialize_deals_json(result.deals))
         return
 
-    print_deals(deals, location_label=ctx.label, console=stdout)
+    print_deals(result.deals, location_label=ctx.label, console=stdout)
 
 
 def main() -> None:

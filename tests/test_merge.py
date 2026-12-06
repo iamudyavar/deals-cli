@@ -11,14 +11,13 @@ def _deal(
     title: str,
     merchant: str = "Store",
     category: DealCategory = DealCategory.FOOD,
-    scope: DealScope = DealScope.LOCAL,
     published_at: datetime | None = None,
 ) -> Deal:
     return Deal(
         title=title,
         merchant=merchant,
         category=category,
-        scope=scope,
+        scope=DealScope.LOCAL,
         published_at=published_at,
     )
 
@@ -32,18 +31,17 @@ def test_dedupe_by_title_and_merchant() -> None:
     assert len(dedupe_deals(deals)) == 2
 
 
-def test_sort_local_food_before_retail_then_national_by_published() -> None:
+def test_sort_food_before_retail_then_newest() -> None:
     older = datetime(2024, 1, 1, tzinfo=timezone.utc)
     newer = datetime(2025, 1, 1, tzinfo=timezone.utc)
     deals = [
-        _deal(title="National old", scope=DealScope.NATIONAL, published_at=older),
-        _deal(title="Retail", category=DealCategory.RETAIL),
-        _deal(title="Food", category=DealCategory.FOOD),
-        _deal(title="National new", scope=DealScope.NATIONAL, published_at=newer),
+        _deal(title="Retail old", category=DealCategory.RETAIL, published_at=older),
+        _deal(title="Food", category=DealCategory.FOOD, published_at=older),
+        _deal(title="Retail new", category=DealCategory.RETAIL, published_at=newer),
     ]
     ordered = sort_deals(deals)
     titles = [d.title for d in ordered]
-    assert titles == ["Food", "Retail", "National new", "National old"]
+    assert titles == ["Food", "Retail new", "Retail old"]
 
 
 def test_finalize_applies_limit_after_sort() -> None:

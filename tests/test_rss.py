@@ -54,7 +54,13 @@ def test_doc_source_fetch_uses_client() -> None:
     client = MagicMock()
     client.get.return_value = response
 
-    ctx = LocationContext(postal_code="78758", query="78758", label="78758")
+    ctx = LocationContext(
+        postal_code="78758",
+        query="78758",
+        label="78758",
+        latitude=30.4,
+        longitude=-97.7,
+    )
     deals = DocDealsRssSource().fetch(ctx, client=client, limit=3)
     assert len(deals) == 1
     client.get.assert_called_once()
