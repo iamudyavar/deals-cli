@@ -175,7 +175,7 @@ def aggregate_deals(
 
     owns_client = client is None
     if owns_client:
-        client = httpx.Client(timeout=25.0)
+        client = httpx.Client(timeout=httpx.Timeout(15.0, read=90.0))
 
     try:
         if progress_console is not None:

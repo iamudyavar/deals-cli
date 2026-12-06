@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -10,7 +11,10 @@ from deals.models import Deal, DealCategory
 
 _OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 _USER_AGENT = "deals-cli/0.1 (personal deals lookup)"
-_DEFAULT_RADIUS_M = 15_000
+_DEFAULT_RADIUS_M = 12_000
+_MAX_STORE_NODES = 300
+_OVERPASS_ATTEMPTS = 4
+_OVERPASS_TIMEOUT = httpx.Timeout(15.0, read=90.0)
 
 _FOOD_SHOPS = frozenset(
     {
@@ -101,28 +105,56 @@ def _parse_overpass(elements: list[dict]) -> list[NearbyStore]:
     return stores
 
 
+def _overpass_query(lat: float, lon: float, *, radius_m: int) -> str:
+    # Nodes only keeps the public Overpass load lower than node+way "out center".
+    return (
+        f"[out:json][timeout:60];"
+        f'node(around:{radius_m},{lat},{lon})["shop"]["name"];'
+        f"out tags {_MAX_STORE_NODES};"
+    )
+
+
+def _post_overpass(client: httpx.Client, query: str) -> list[dict]:
+    last_error: Exception | None = None
+    for attempt in range(_OVERPASS_ATTEMPTS):
+        try:
+            response = client.post(
+                _OVERPASS_URL,
+                data={"data": query},
+                headers={"User-Agent": _USER_AGENT},
+                timeout=_OVERPASS_TIMEOUT,
+            )
+            if response.status_code in (429, 502, 503, 504):
+                raise httpx.HTTPStatusError(
+                    "Overpass busy",
+                    request=response.request,
+                    response=response,
+                )
+            response.raise_for_status()
+            content_type = response.headers.get("content-type", "")
+            if "json" not in content_type:
+                body = response.text.strip().splitlines()[0][:120]
+                raise ValueError(f"Overpass returned non-JSON response ({body})")
+            payload = response.json()
+            return list(payload.get("elements") or [])
+        except (httpx.TimeoutException, httpx.HTTPStatusError, ValueError) as exc:
+            last_error = exc
+            if attempt + 1 >= _OVERPASS_ATTEMPTS:
+                break
+            time.sleep(2**attempt)
+    message = "Could not load nearby stores from OpenStreetMap (Overpass busy or slow)."
+    raise RuntimeError(message) from last_error
+
+
 def fetch_nearby_stores(
     ctx: LocationContext,
     *,
     client: httpx.Client,
     radius_m: int = _DEFAULT_RADIUS_M,
 ) -> list[NearbyStore]:
-    query = f"""
-    [out:json][timeout:25];
-    (
-      node(around:{radius_m},{ctx.latitude},{ctx.longitude})["name"]["shop"];
-      way(around:{radius_m},{ctx.latitude},{ctx.longitude})["name"]["shop"];
-    );
-    out center 400;
-    """
-    response = client.post(
-        _OVERPASS_URL,
-        data={"data": query},
-        headers={"User-Agent": _USER_AGENT},
-    )
-    response.raise_for_status()
-    payload = response.json()
-    return _parse_overpass(list(payload.get("elements") or []))
+    query = _overpass_query(ctx.latitude, ctx.longitude, radius_m=radius_m)
+    elements = _post_overpass(client, query)
+    return _parse_overpass(elements)
 
 
 def match_deal_to_store(deal: Deal, stores: list[NearbyStore]) -> NearbyStore | None:
