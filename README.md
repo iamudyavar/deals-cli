@@ -27,8 +27,10 @@ Listings go to stdout. Errors go to stderr.
 | Source | Scope | Notes |
 |--------|-------|--------|
 | [Flipp](https://flipp.com) weekly ads | Local (ZIP) | Public web endpoints used by the Flipp site. Personal use; see [Flipp Terms of Use](https://corp.flipp.com/terms-of-use/). |
+| [Doctor of Credit](https://www.doctorofcredit.com/category/deals/) deals RSS | National | `doc_deals` |
+| [Slickdeals](https://slickdeals.net/) frontpage RSS | National | `slickdeals_fp` |
 
-`DEALS_SOURCES` is a comma-separated list of provider ids (default: `flipp`).
+`DEALS_SOURCES` is a comma-separated list of provider ids (default: `flipp,doc_deals,slickdeals_fp`).
 
 ## Development
 

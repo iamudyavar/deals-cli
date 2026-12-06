@@ -9,7 +9,8 @@ from deals.models import Deal, DealCategory, DealScope
 from deals.providers import registry as reg
 
 
-def test_aggregate_deals_uses_flipp_mock() -> None:
+def test_aggregate_deals_uses_flipp_mock(monkeypatch) -> None:
+    monkeypatch.setenv("DEALS_SOURCES", "flipp")
     payload = {
         "items": [
             {

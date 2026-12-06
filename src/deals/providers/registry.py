@@ -13,11 +13,14 @@ from deals.location import LocationContext
 from deals.models import Deal, DealCategory, DealScope
 from deals.providers.base import DealSource
 from deals.providers.flipp import FlippSource
+from deals.providers.rss import DocDealsRssSource, SlickdealsFrontRssSource
 
-_DEFAULT_ORDER = ("flipp",)
+_DEFAULT_ORDER = ("flipp", "doc_deals", "slickdeals_fp")
 
 _SOURCES: dict[str, DealSource] = {
     FlippSource.id: FlippSource(),
+    DocDealsRssSource.id: DocDealsRssSource(),
+    SlickdealsFrontRssSource.id: SlickdealsFrontRssSource(),
 }
 
 
