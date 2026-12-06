@@ -1,0 +1,33 @@
+[project]
+name = "deals"
+version = "0.1.0"
+description = "CLI for food and retail deals near you, with catches and expiry spelled out."
+readme = "README.md"
+authors = [
+    { name = "iamudyavar", email = "aditya.udyavar@gmail.com" },
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.0",
+    "pydantic>=2.10.0",
+    "rich>=13.9.0",
+    "typer>=0.15.0",
+]
+
+[project.scripts]
+deals = "deals.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+package = true
